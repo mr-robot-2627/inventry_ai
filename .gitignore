@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+kirana.db
+kirana.db-wal
+kirana.db-shm
+invoices/
+exports/
+mobile-admin/node_modules/
+mobile-admin/.expo/
+mobile-admin/dist/

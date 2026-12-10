@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Kirana Admin",
+    "slug": "kirana-admin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "kirana-admin",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kiranauncle.admin",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Record Hinglish and Hindi voice notes for Digital Khata and Admin AI chat."
+      }
+    },
+    "android": {
+      "package": "com.kiranauncle.admin",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Allow Kirana Admin to record voice commands for Khata and AI chat."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "259608a6-4d91-4fe2-8b2a-b64dd3b5f029"
+      }
+    }
+  }
+}
