@@ -1,36 +1,37 @@
-# Kirana Uncle AI
+# inventry_ai — Kirana Uncle AI
 
-Conversational neighbourhood kirana shopkeeper assistant built with an **MCP (`MCPServer`)** stdio server, **Groq** multi-model tool calling with automatic fallback, **SQLite** store & customer memory, **Telegram** bot integration, and a **Streamlit** live admin dashboard.
+AI-powered neighbourhood kirana store assistant, order taker, digital *khata* (udhaar ledger), voice-to-text transcriber, and multi-channel operations console built with **MCP (`MCPServer`)**, **Groq LLMs + Whisper**, **SQLite (WAL)**, **Telegram**, **WhatsApp Cloud API**, **Streamlit**, and **Expo (React Native)**.
 
 ## Features
-- **English by default + per-user adaptive language**: New users start in English and each user's preference adapts dynamically between English and Roman-script Hinglish (never Devanagari).
-- **Mandatory customer onboarding**: Greets new users and requires **Full Name**, **10-digit Phone Number**, and **Exact Delivery Address** before any order can be confirmed (enforced in backend DB logic).
-- **Instant admin notifications & management**: Admins automatically receive Telegram alerts + PDF tax invoices on every new order, can unlock Master Admin Mode via `/unlock <ADMIN_MASTER_KEY>`, ask anything about store sales/customers/invoices, look up invoices by customer name (with full-name disambiguation), export orders to Excel (`/export`), download PDF invoices (`/invoice <order_id or name>`), manage inventory/restocking, update order statuses (`confirmed → packed → out_for_delivery → delivered / cancelled` with stock rollback), and delete orders.
+- **Multi-Channel Store Assistant (Telegram + WhatsApp Cloud API):**
+  - **Customer Waiter Mode:** Parses English, Hindi, and casual Hinglish orders (text or voice), quotes prices/GST, suggests substitutes for unavailable items using past order history, enforces mandatory onboarding (Name, 10-digit Phone, Exact Address), and locks down all admin tools and internal stock counts.
+  - **Voice-to-Text Everywhere:** Converts Telegram voice notes/audio/video notes, WhatsApp audio messages, Dashboard mic recordings, and CLI audio files using Groq Whisper (`whisper-large-v3-turbo` -> `whisper-large-v3` fallback) seeded with active catalog names.
+  - **Digital Khata (Voice & Hinglish Udhaar Ledger):** Parses Hindi/Hinglish/spoken-number entries (`dhai sau`, `dedh hazaar`), tracks credit/payment balances, builds `https://wa.me/...` payment reminder links, and exports balances/history CSVs.
+  - **Master Admin Mode:** Read-only SQL analytics, same-name customer/order disambiguation, PDF tax invoice generation (`fpdf2`), 3-sheet styled `.xlsx` exports (`openpyxl`), low-stock supplier reorder alerts, and automatic Groq model fallback (`openai/gpt-oss-20b`, `openai/gpt-oss-safeguard-20b`, `qwen/qwen3.8-27b`).
+- **Dual Admin Consoles sharing `kirana.db`:**
+  - **Streamlit Web Console (`interfaces/dashboard.py`):** 5-page dashboard (*Stocks & products*, *Orders & invoices*, *Digital Khata*, *Customers & alerts*, *AI monitor & settings*) with live 4-second DB pulse auto-refresh.
+  - **Expo Mobile Admin App (`mobile-admin/` + `api/server.py`):** Thumb-friendly React Native / Expo Router app synced live over REST + WebSockets.
 
 ## Setup
-1. Install dependencies:
+1. Install Python dependencies:
    ```powershell
    pip install -r requirements.txt
    ```
-2. Configure [.env](.env):
-   - `GROQ_API_KEY` — your Groq API key
-   - `GROQ_MODELS` — fallback order (default: `openai/gpt-oss-20b,openai/gpt-oss-safeguard-20b,qwen/qwen3.8-27b`)
-   - `TELEGRAM_BOT_TOKEN` — token from `@BotFather`
-   - `ADMIN_TELEGRAM_IDS` — comma-separated numeric Telegram user IDs allowed to run admin commands & receive order alerts
-   - `ADMIN_MASTER_KEY` — secret master passcode to unlock full Master Admin Mode via `/unlock <key>`
-   - `SUPPLIER_TELEGRAM_ID` — optional Telegram chat ID for low-stock supplier alerts
+2. Configure [.env.example](.env.example) as `.env` with your `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_IDS`, `ADMIN_MASTER_KEY`, and optional `WHATSAPP_*` / `SUPPLIER_TELEGRAM_ID` keys.
+3. Optional Expo mobile app setup:
+   ```powershell
+   cd mobile-admin
+   npm install
+   npm run typecheck
+   ```
 
 ## Run Live
-Run in two separate terminals (both share `kirana.db`):
-- **Terminal 1 — Live Telegram Bot:**
-  ```powershell
-  python interfaces/telegram_bot.py
-  ```
-- **Terminal 2 — Live Store Dashboard:**
-  ```powershell
-  streamlit run interfaces/dashboard.py
-  ```
-- *(Optional offline simulator without Telegram)*: `python interfaces/cli_demo.py`
+Run each channel alongside the shared `kirana.db`:
+- **Telegram Bot:** `python interfaces/telegram_bot.py`
+- **WhatsApp Cloud API Webhook (port 8000):** `python interfaces/whatsapp_bot.py`
+- **Streamlit Web Console (port 8501):** `streamlit run interfaces/dashboard.py`
+- **Mobile Admin API (port 8001):** `python api/server.py`
+- **Expo Mobile App:** `cd mobile-admin && npx expo start`
 
 ## Tests
 ```powershell

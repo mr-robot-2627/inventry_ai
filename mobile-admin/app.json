@@ -32,7 +32,9 @@
         {
           "microphonePermission": "Allow Kirana Admin to record voice commands for Khata and AI chat."
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true
