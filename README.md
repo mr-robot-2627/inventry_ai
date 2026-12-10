@@ -26,7 +26,13 @@ AI-powered neighbourhood kirana store assistant, order taker, digital *khata* (u
    ```
 
 ## Run Live
-Run each channel alongside the shared `kirana.db`:
+Start all servers together in **one command** (Telegram bot, WhatsApp webhook `:8000`, Mobile Admin API `:8001`, Streamlit console `:8501`, and Expo Metro `:8081`):
+```powershell
+python run_all.py
+```
+*(Optional flags: `--no-telegram`, `--no-whatsapp`, `--no-api`, `--no-streamlit`, `--no-expo`.)*
+
+Or run individually alongside the shared `kirana.db`:
 - **Telegram Bot:** `python interfaces/telegram_bot.py`
 - **WhatsApp Cloud API Webhook (port 8000):** `python interfaces/whatsapp_bot.py`
 - **Streamlit Web Console (port 8501):** `streamlit run interfaces/dashboard.py`
