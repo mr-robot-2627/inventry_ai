@@ -4,7 +4,6 @@ import { Platform } from "react-native";
 import { buildWebSocketUrl, KiranaApiClient, normalizeBaseUrl } from "./api";
 
 const KEY_SERVER_URL = "kirana_admin_server_url";
-const KEY_MASTER_KEY = "kirana_admin_master_key";
 
 async function storageGet(key: string): Promise<string | null> {
   if (Platform.OS === "web") {
@@ -36,12 +35,11 @@ async function storageDelete(key: string): Promise<void> {
 interface AuthContextValue {
   ready: boolean;
   serverUrl: string | null;
-  masterKey: string | null;
   storeName: string;
   api: KiranaApiClient | null;
   liveConnected: boolean;
   pulseVersion: number;
-  signIn: (serverUrl: string, masterKey: string) => Promise<void>;
+  signIn: (serverUrl: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -50,7 +48,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [serverUrl, setServerUrl] = useState<string | null>(null);
-  const [masterKey, setMasterKey] = useState<string | null>(null);
   const [storeName, setStoreName] = useState("Kirana Mart");
   const [liveConnected, setLiveConnected] = useState(false);
   const [pulseVersion, setPulseVersion] = useState(0);
@@ -60,10 +57,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const savedUrl = await storageGet(KEY_SERVER_URL);
-        const savedKey = await storageGet(KEY_MASTER_KEY);
-        if (savedUrl && savedKey) {
+        if (savedUrl) {
           setServerUrl(savedUrl);
-          setMasterKey(savedKey);
         }
       } finally {
         setReady(true);
@@ -72,12 +67,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const api = useMemo(() => {
-    if (!serverUrl || !masterKey) return null;
-    return new KiranaApiClient(serverUrl, masterKey);
-  }, [serverUrl, masterKey]);
+    if (!serverUrl) return null;
+    return new KiranaApiClient(serverUrl);
+  }, [serverUrl]);
 
   useEffect(() => {
-    if (!serverUrl || !masterKey) {
+    if (!serverUrl) {
       setLiveConnected(false);
       return;
     }
@@ -88,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const connect = () => {
       if (cancelled) return;
       try {
-        const ws = new WebSocket(buildWebSocketUrl(serverUrl, masterKey));
+        const ws = new WebSocket(buildWebSocketUrl(serverUrl));
         wsRef.current = ws;
         ws.onopen = () => {
           if (!cancelled) setLiveConnected(true);
@@ -119,31 +114,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         wsRef.current = null;
       }
     };
-  }, [serverUrl, masterKey]);
+  }, [serverUrl]);
 
-  const signIn = useCallback(async (urlInput: string, keyInput: string) => {
+  const signIn = useCallback(async (urlInput: string) => {
     const cleanUrl = normalizeBaseUrl(urlInput);
-    const cleanKey = keyInput.trim();
-    const client = new KiranaApiClient(cleanUrl, cleanKey);
+    const client = new KiranaApiClient(cleanUrl);
     const info = await client.verify();
     await storageSet(KEY_SERVER_URL, cleanUrl);
-    await storageSet(KEY_MASTER_KEY, cleanKey);
     setStoreName(info.store?.store_name || "Kirana Mart");
     setServerUrl(cleanUrl);
-    setMasterKey(cleanKey);
   }, []);
 
   const signOut = useCallback(async () => {
     await storageDelete(KEY_SERVER_URL);
-    await storageDelete(KEY_MASTER_KEY);
     setServerUrl(null);
-    setMasterKey(null);
     setLiveConnected(false);
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ready, serverUrl, masterKey, storeName, api, liveConnected, pulseVersion, signIn, signOut }),
-    [ready, serverUrl, masterKey, storeName, api, liveConnected, pulseVersion, signIn, signOut]
+    () => ({ ready, serverUrl, storeName, api, liveConnected, pulseVersion, signIn, signOut }),
+    [ready, serverUrl, storeName, api, liveConnected, pulseVersion, signIn, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

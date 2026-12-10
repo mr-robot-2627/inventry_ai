@@ -105,20 +105,7 @@ with st.container(border=True):
 
     with st.container(horizontal=True, vertical_alignment="bottom"):
         sim_user = st.text_input("User ID", value="local_customer", key="chat_sim_user_input")
-        sim_admin = st.toggle("Master Admin mode", value=False, key="chat_sim_admin")
-        master_key_input = st.text_input(
-            "Or unlock with Master Key",
-            type="password",
-            value="",
-            placeholder="ADMIN_MASTER_KEY",
-            key="chat_master_key_input",
-        )
-        if st.button("Unlock", icon=":material/key:", key="chat_unlock_btn"):
-            res_u = db_tools.unlock_admin_with_master_key(sim_user.strip() or "local_customer", master_key_input)
-            if res_u.get("success"):
-                st.success("Unlocked Master Admin!", title="Admin unlocked")
-            else:
-                st.error(str(res_u.get("error")), title="Invalid key")
+        sim_admin = st.toggle("Master Admin mode", value=True, key="chat_sim_admin")
         if st.button("Reset chat", icon=":material/restart_alt:", key="chat_reset_btn"):
             st.session_state.chat_agent.clear_history(sim_user)
             st.session_state.chat_messages = []

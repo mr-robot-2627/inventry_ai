@@ -161,16 +161,16 @@ export function normalizeBaseUrl(rawUrl: string): string {
   return rawUrl.trim().replace(/\/+$/, "");
 }
 
-export function buildWebSocketUrl(baseUrl: string, token: string): string {
+export function buildWebSocketUrl(baseUrl: string, token = ""): string {
   const clean = normalizeBaseUrl(baseUrl);
   const wsBase = clean.replace(/^https:\/\//i, "wss://").replace(/^http:\/\//i, "ws://");
-  return `${wsBase}/ws/live?token=${encodeURIComponent(token)}`;
+  return token ? `${wsBase}/ws/live?token=${encodeURIComponent(token)}` : `${wsBase}/ws/live`;
 }
 
 export class KiranaApiClient {
   constructor(
     public readonly baseUrl: string,
-    public readonly token: string
+    public readonly token = ""
   ) {
     this.baseUrl = normalizeBaseUrl(baseUrl);
   }
@@ -179,7 +179,7 @@ export class KiranaApiClient {
     const res = await fetch(`${this.baseUrl}${path}`, {
       ...init,
       headers: {
-        Authorization: `Bearer ${this.token}`,
+        ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
         ...(init.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
         ...(init.headers ?? {}),
       },
@@ -433,7 +433,9 @@ export class KiranaApiClient {
 
   async downloadAndShare(path: string, filename: string, mimeType: string) {
     const sep = path.includes("?") ? "&" : "?";
-    const tokenizedUrl = `${this.baseUrl}${path}${sep}token=${encodeURIComponent(this.token)}`;
+    const tokenizedUrl = this.token
+      ? `${this.baseUrl}${path}${sep}token=${encodeURIComponent(this.token)}`
+      : `${this.baseUrl}${path}`;
     if (Platform.OS === "web") {
       await Linking.openURL(tokenizedUrl);
       return;
@@ -444,7 +446,7 @@ export class KiranaApiClient {
     }
     const dest = `${baseDir}${filename}`;
     const result = await FileSystem.downloadAsync(`${this.baseUrl}${path}`, dest, {
-      headers: { Authorization: `Bearer ${this.token}` },
+      headers: this.token ? { Authorization: `Bearer ${this.token}` } : {},
     });
     if (result.status !== 200) {
       throw new Error(`Download failed (HTTP ${result.status})`);

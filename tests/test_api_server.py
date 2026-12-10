@@ -37,8 +37,13 @@ class MobileAdminApiTest(unittest.TestCase):
             h = client.get("/health")
             self.assertEqual(h.status_code, 200)
             self.assertFalse(h.json()["master_key_configured"])
-            unconf = client.post("/api/auth/verify", headers={"Authorization": "Bearer any"})
-            self.assertEqual(unconf.status_code, 503)
+            open_verify = client.post("/api/auth/verify")
+            self.assertEqual(open_verify.status_code, 200)
+            self.assertTrue(open_verify.json()["ok"])
+            with client.websocket_connect("/ws/live") as ws:
+                msg = ws.receive_json()
+                self.assertEqual(msg["type"], "pulse")
+                self.assertEqual(len(msg["pulse"]), 5)
 
         with patch.dict(os.environ, {"KIRANA_DB_PATH": str(self.db_path), "ADMIN_MASTER_KEY": "pass1234"}):
             client = TestClient(api_server.app)

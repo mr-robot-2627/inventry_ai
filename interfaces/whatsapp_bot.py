@@ -24,6 +24,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from agent.orchestrator import KiranaAgent  # noqa: E402
 from config import (  # noqa: E402
+    get_admin_master_key,
     get_whatsapp_app_secret,
     get_whatsapp_verify_token,
     get_whatsapp_webhook_host,
@@ -142,7 +143,7 @@ async def _handle_whatsapp_command(uid: str, text: str) -> str | None:
             "\nAdmin commands: /orders, /invoice <id_or_name>, /khata [entry], /status <id> <status>, "
             "/restock <item> <qty>, /model, /setmodel <id>, /lang <mode>, /lock"
             if is_admin
-            else "\nAdmin? Use /unlock <master_key>"
+            else ("\nAdmin? Use /unlock <master_key>" if get_admin_master_key() else "")
         )
         return (
             f"Hello! Welcome to Kirana Uncle AI on WhatsApp.\n"

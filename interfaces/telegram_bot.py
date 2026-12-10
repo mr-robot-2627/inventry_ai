@@ -24,7 +24,7 @@ from telegram.ext import (  # noqa: E402
 )
 
 from agent.orchestrator import KiranaAgent  # noqa: E402
-from config import get_telegram_bot_token  # noqa: E402
+from config import get_admin_master_key, get_telegram_bot_token  # noqa: E402
 from db.seed_data import seed_database  # noqa: E402
 from mcp_server import tools as db_tools  # noqa: E402
 from utils.documents import export_orders_excel, get_invoice_pdf_bytes  # noqa: E402
@@ -77,7 +77,7 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "/status <order_id> <status>, /restock <item> <qty>, /model, /setmodel <model_id>, "
         "/lang <mode>, /lock"
         if is_admin
-        else "\nAdmin? Use /unlock <master_key>"
+        else ("\nAdmin? Use /unlock <master_key>" if get_admin_master_key() else "")
     )
     await _send_chunked_reply(
         update.message,

@@ -16,20 +16,20 @@ import { COLORS } from "../lib/theme";
 
 export default function LoginScreen() {
   const { signIn, serverUrl } = useAuth();
-  const [url, setUrl] = useState(serverUrl ?? "http://192.168.1.100:8001");
-  const [masterKey, setMasterKey] = useState("");
+  const defaultUrl = Platform.OS === "web" ? "http://localhost:8001" : "http://192.168.5.214:8001";
+  const [url, setUrl] = useState(serverUrl ?? defaultUrl);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleConnect = async () => {
-    if (!url.trim() || !masterKey.trim()) {
-      setError("Enter both your PC API URL and ADMIN_MASTER_KEY.");
+    if (!url.trim()) {
+      setError("Enter your Backend Server URL.");
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      await signIn(url, masterKey);
+      await signIn(url);
       router.replace("/(tabs)/stocks");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not connect to store server.");
@@ -58,17 +58,7 @@ export default function LoginScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
-          placeholder="http://192.168.x.x:8001"
-          style={styles.input}
-        />
-
-        <Text style={styles.label}>Admin Master Key</Text>
-        <TextInput
-          value={masterKey}
-          onChangeText={setMasterKey}
-          secureTextEntry
-          autoCapitalize="none"
-          placeholder="ADMIN_MASTER_KEY from .env"
+          placeholder={defaultUrl}
           style={styles.input}
         />
 
@@ -83,7 +73,7 @@ export default function LoginScreen() {
         </Pressable>
 
         <Text style={styles.hint}>
-          Tip: On a physical phone over Wi-Fi, use your PC LAN IP (not localhost) while running `python api/server.py`.
+          Tip: On a physical phone over Wi-Fi, use your PC LAN IP ({Platform.OS === "web" ? "http://192.168.5.214:8001" : defaultUrl}) while running `python run_all.py`.
         </Text>
       </View>
     </KeyboardAvoidingView>
